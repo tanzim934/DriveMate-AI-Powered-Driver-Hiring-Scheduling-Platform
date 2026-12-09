@@ -1,1 +1,1 @@
-DriveMate Frontend — React + JavaScript + Tailwind
+DriveMate Frontend - React + JavaScript + Tailwind
