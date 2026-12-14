@@ -1,0 +1,167 @@
+erDiagram
+    accounts_user {
+        bigint id PK
+        varchar(150) username UK
+        varchar(128) password
+        varchar(254) email
+        varchar(150) first_name
+        varchar(150) last_name
+        varchar(10) role
+        varchar(20) phone
+        varchar(100) profile_image
+        boolean is_active
+        boolean is_staff
+        boolean is_superuser
+        datetime last_login
+        datetime date_joined
+    }
+
+    accounts_customerprofile {
+        bigint id PK
+        bigint user_id FK, UK
+        varchar(100) default_pickup_area
+        datetime created_at
+    }
+
+    drivers_driverprofile {
+        bigint id PK
+        bigint user_id FK, UK
+        varchar(50) license_number
+        smallint experience_years
+        decimal(3_2) rating
+        int rating_count
+        int hourly_rate
+        int one_way_rate
+        int round_trip_rate
+        varchar(10) status
+        varchar(100) photo
+        varchar(100) license_document
+        bigint booking_lock_version
+        datetime created_at
+    }
+
+    drivers_drivervehicle {
+        bigint id PK
+        bigint driver_id FK
+        varchar(10) category
+    }
+
+    drivers_driverservicearea {
+        bigint id PK
+        bigint driver_id FK
+        varchar(60) name
+    }
+
+    drivers_availabilityslot {
+        bigint id PK
+        bigint driver_id FK
+        date date
+        time start_time
+        time end_time
+        boolean is_available
+    }
+
+    bookings_booking {
+        bigint id PK
+        bigint customer_id FK
+        bigint driver_id FK
+        varchar(12) service_type
+        varchar(10) vehicle_category
+        varchar(255) pickup_location
+        varchar(255) destination
+        float pickup_lat
+        float pickup_lng
+        float destination_lat
+        float destination_lng
+        date date
+        time start_time
+        time end_time
+        time return_time
+        int total_fare
+        json fare_breakdown
+        varchar(10) status
+        datetime created_at
+        datetime updated_at
+    }
+
+    bookings_review {
+        bigint id PK
+        bigint booking_id FK, UK
+        bigint customer_id FK
+        bigint driver_id FK
+        smallint rating
+        varchar(500) comment
+        datetime created_at
+    }
+
+    bookings_payment {
+        bigint id PK
+        bigint booking_id FK, UK
+        int amount
+        varchar(10) method
+        varchar(10) status
+        datetime paid_at
+        datetime created_at
+    }
+
+    bookings_auditevent {
+        bigint id PK
+        bigint actor_id FK
+        bigint booking_id FK
+        bigint driver_id FK
+        varchar(40) action
+        varchar(20) from_status
+        varchar(20) to_status
+        json details
+        datetime created_at
+    }
+
+    bookings_bookingmessage {
+        bigint id PK
+        bigint booking_id FK
+        bigint sender_id FK
+        varchar(1000) body
+        datetime created_at
+    }
+
+    bookings_usernotification {
+        bigint id PK
+        bigint recipient_id FK
+        bigint booking_id FK
+        varchar(32) kind
+        varchar(120) title
+        varchar(280) body
+        datetime created_at
+        datetime read_at
+    }
+
+    ai_assistant_airequestlog {
+        bigint id PK
+        bigint user_id FK
+        text input_text
+        json output_json
+        varchar(10) source
+        varchar(300) error_message
+        int latency_ms
+        datetime created_at
+    }
+
+    accounts_user ||--o| accounts_customerprofile : "customer profile"
+    accounts_user ||--o| drivers_driverprofile : "driver profile"
+    drivers_driverprofile ||--o{ drivers_drivervehicle : "operates"
+    drivers_driverprofile ||--o{ drivers_driverservicearea : "covers"
+    drivers_driverprofile ||--o{ drivers_availabilityslot : "schedules"
+    accounts_user ||--o{ bookings_booking : "books (customer)"
+    drivers_driverprofile ||--o{ bookings_booking : "fulfills (driver)"
+    bookings_booking ||--o| bookings_review : "reviewed by"
+    accounts_user ||--o{ bookings_review : "writes"
+    drivers_driverprofile ||--o{ bookings_review : "receives"
+    bookings_booking ||--o| bookings_payment : "paid via"
+    accounts_user o|--o{ bookings_auditevent : "actor"
+    bookings_booking o|--o{ bookings_auditevent : "audited in"
+    drivers_driverprofile o|--o{ bookings_auditevent : "referenced in"
+    bookings_booking ||--o{ bookings_bookingmessage : "has chat"
+    accounts_user ||--o{ bookings_bookingmessage : "sends"
+    accounts_user ||--o{ bookings_usernotification : "notified"
+    bookings_booking o|--o{ bookings_usernotification : "triggers"
+    accounts_user o|--o{ ai_assistant_airequestlog : "logs AI query"
