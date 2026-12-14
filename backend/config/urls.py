@@ -1,0 +1,15 @@
+from django.conf import settings
+from django.conf.urls.static import static
+from django.contrib import admin
+from django.urls import include, path
+
+urlpatterns = [
+    path("admin/", admin.site.urls),
+    path("api/", include("accounts.urls")),
+    path("api/", include("drivers.urls")),
+    path("api/", include("bookings.urls")),
+    path("api/", include("ai_assistant.urls")),
+]
+
+# Development-এ uploaded ছবি (driver photo) সরাসরি serve করা; production-এ web server দিয়ে করুন
+urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
